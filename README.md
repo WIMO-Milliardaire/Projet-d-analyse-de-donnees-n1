@@ -18,4 +18,6 @@ Ils cherchent notamment à établir un lien entre :
 -  La composition biochimique des sphaignes. 
 -  Leur vitesse de décomposition. 
 -  Leur position dans la tourbière (butte ou dépression). 
-●  Leur appartenance à différents groupes d'espèces.
+- Leur appartenance à différents groupes d'espèces.
+------
+Vous trouverez tous les éléments dans les dossiers figurant dans ce repository.
