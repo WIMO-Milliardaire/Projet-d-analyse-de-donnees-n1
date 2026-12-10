@@ -1,0 +1,538 @@
+---
+title: "**Projet d'Analyse de données n°1**"
+author: "**OPOKI INGOBA Winnie Midway**"
+date: "2026-11-25"
+output:
+  pdf_document: default
+  html_document: default
+---
+\vspace{0.5cm}
+
+# Exercice 1 : Qualité des tourbières formées par la sphaigne
+
+**Question 1 :** Chargeons le jeu de données sur R
+
+```{r}
+dat = read.table("moss.txt", sep=",", row.names=1, header=TRUE, stringsAsFactors=TRUE)
+head(dat)
+```
+
+\vspace{0.5cm}
+
+
+**Question 2 :** 
+
+1- Indiquons le nombre de variables et le nombre d'individus : 
+
+
+```{r}
+cat("Nombre d'individus:", dim(dat)[1], "\n")
+cat("Nombre de variables:", dim(dat)[2])
+```
+\vspace{0.5cm}
+
+2- Indiquons le nombre d'espèces de Sphaigne
+
+```{r}
+length(unique(dat$species.name))
+```
+Il y'a 15 espèces de sphaigne apparaissant dans le jeu de données
+
+
+\vspace{0.5cm}
+
+3- Indiquons le nombre de sous-genre (modalités) de sphaigne 
+
+```{r}
+levels(dat$section) 
+length(levels(dat$section))
+```
+Il y'a 04 sous genre de sphaignes différents apparaissant dans le jeu de données.
+
+\vspace{0.5cm}
+
+**Question 3 :** Créeons un jeu de données dat2 
+ 
+```{r}
+var1 <-c("HC_mg_g", "sphagn_litter_mg_g",
+"phenolics_TA_mg_g", "KL_mg_g", "solubleKL_perc_of_totalKL", "totalKL_mg_g", "CEC_meq_g")
+dat2 <- dat[,var1]
+head(dat2)
+```
+
+\vspace{0.5cm} 
+
+**Question 4 :** Calculons la matrice de corrélation des données avec la fonction cor et arrondissons les résultats à 3 chiffres après la virgule avec la fonction round. On utilisera le paramètre use de la fonction cor afin d’indiquer à R de retirer les données manquantes pour chaque calcul de paire de corrélation.
+
+
+\vspace{0.5cm}
+
+```{r}
+Matrice_correlation=round(cor(dat2, use="pairwise.complete.obs"), 3)
+Matrice_correlation
+```
+
+\vspace{0.5cm}
+
+**Question 5 :** 
+
+1- Comparons la matrice de corrélation obtenue avec celle indiquée (pour leur 7 premières variables) dans la Table n°3 de l’article. 
+
+La matrice de correlation **Matrice_correlation** obtenue est presque identique à celle de la Table n°3 de l’article sauf la correlation entre la variable HC_mg_g et totalKL_mg_g.
+
+\vspace{0.5cm}
+
+2- Précisons l'erreur commise par les auteurs et autrices de l'article :
+
+Dans l'article, cette correlation donne -0,004 au lieu de 0,004 obtenue dans les calculs.
+
+
+\vspace{0.5cm}
+
+**Question 6 :**  
+
+1- Créeons un jeu de données dat3
+
+```{r}
+var2=c("HC_mg_g","sphagn_litter_mg_g","phenolics_TA_mg_g","totalKL_mg_g",
+       "species.code","CEC_meq_g")
+dat3=dat[,var2]
+head(dat3)
+```
+
+\vspace{0.5cm}
+
+2- Renommons ces variables
+
+```{r}
+colnames(dat3)=c("holocellulose","sphagnan","soluble phenolics","total Klason lignin",
+                 "species.code", "CEC")
+head(dat3)
+```
+
+\vspace{0.5cm}
+
+**Question 7 :** Retirerons les lignes de dat3 comprenant des valeurs manquantes.
+
+```{r}
+dat3_new=na.omit(dat3)
+head(dat3_new)
+```
+
+
+\vspace{0.5cm}
+
+**Question 8 :** Appliquons l’ACP sur dat3 en considérant toutes les variables quantitatives comme étant active et la variable qualitative comme étant supplémentaire. 
+
+\vspace{0.5cm}
+
+
+```{r}
+library(FactoMineR)
+library(factoextra)
+```
+
+\vspace{0.5cm}
+
+1- Appliquons l'ACP
+
+```{r}
+res=PCA(dat3_new, quali.sup = 5, graph=FALSE)
+```
+
+\vspace{0.5cm}
+
+2- Traçons le cercle de corrélation des variables
+
+```{r}
+plot(res, choix="var")
+```
+
+\vspace{0.5cm}
+
+
+3- Comparons le résultat avec la Figure n°2 du papier :
+
+Le cercle de correlation obtenue présente une structure et une orientation strictement identiques à celle de la Figure n°2 de l'article :
+
+
+a)- Sur l'axe 1 de l'ACP: Dim1(51.08%)
+
+Toutes les variables sont correlées positivement sur cet axe et particulièrement les variables: "sphagnan", "CEC", "total Klason lignin" et "soluble phenolics" qui présentent de fortes coordonnées positives.
+
+\vspace{0.5cm}
+
+b)- Sur l'axe 2 de l'ACP: Dim2(22.50%)
+
+- Variables fortement correlées positivement : "holocellulose" de coordonnées proche de 0.9
+
+- Variables correlées négativement : "total Klason lignin" et "soluble phenolics".
+
+Cette configuration confirme la très forte cohérence de nos résultats avec ceux publiés par l'article. 
+
+\vspace{0.5cm}
+
+**Question 9 :** Donnons le pourcentage d’inertie de l’ACP à deux dimensions
+
+```{r}
+res$eig
+```
+
+\vspace{0.5cm}
+
+Le premier axe (Dim1) explique 51,1 % de l’inertie totale.
+
+Le deuxième axe (Dim2) explique 22,5 % de l’inertie totale.
+
+Le pourcentage d'inertie = 51.08% + 22.50% = 73.58% 
+
+Le pourcentage d’inertie cumulé sur les deux premières dimensions est donc de 73,58 % (soit environ 73,6 %). Ce résultat concorde très étroitement avec les 74 % obtenus dans la Figure 2 de l’article de référence (52 % pour PC1 et 22 % pour PC2).
+Il y'a donc une perte d'aumoins 26% de d'informations.
+
+
+\vspace{0.5cm}
+
+**Question 10 :** 
+
+1- Tracer le nuage des individus mais en faisant seulement apparaître les modalités de la variable supplémentaire. 
+
+```{r}
+plot(res, choix="ind", invisible = "ind")
+```
+
+\vspace{0.5cm}
+
+2- Comparer avec la Figure n°2 du papier
+
+Le graphe obtenu est quasi identique à celui de la Figure 2 du papier sauf quelques individus "AN", "FA", "CU", "MJ", "LI" du sous genre Cuspidata qui occupent des positions symétriques par rapport à l'axe 1 de l'ACP.
+
+On observe le même comportement de l'individu "CO" symétrique par rapport à l'origine.
+
+les individus du Sphagnum reste bien regroupés dans la même zone du graphe que dans la Figure 2 en changeant légèrement de position.
+
+En ce qui concerne les individus "FU_1" et "GI" décrivant le sous genre Acutifolia occupent des positions symétriques dans le graphe par rapport àla Figure 2. 
+
+
+\vspace{0.5cm}
+
+**Question 11 :**  Dans quelle zone (à droite, à gauche, en haut ou en bas) du graphe se situent les espèces appartenant au sous-genre Acutifolia? Même question pour les sous-genres Cuspidata et Sphagnum. 
+
+\vspace{0.5cm}
+
+**Acutifolia** : "RU", "FU_1", "GI", "FU_2", "CA" et "WA"
+
+-- En haut à droite : "RU", "GI", "CA" et "WA"
+
+-- En bas à droite : "FU_1" et "FU_2"
+
+\vspace{0.5cm}
+
+**Cuspidata** : "BA", "TE", "FA", "CU", "AN", "MJ" et "LI"
+
+-- En haut à gauche : "BA", "TE" et "AN"
+
+-- En bas à gauche : "FA", "CU", "MJ" et "LI"
+
+\vspace{0.5cm}
+
+**Shagnum** : "PA","MG_1", "MG_2" et "MG_3"
+
+-- En bas à gauche : "PA"
+
+-- En bas à droite : "MG_1", "MG_2" et "MG_3"
+
+
+\vspace{0.5cm}
+
+**Question 12 :** Déduisons-en sur les différences entre les compositions des métabolites de ces sous-genres à partir du résultat de l’ACP avec les détails
+
+L'ACP démontre que la phylogénie (l'appartenance à un sous-genre) détermine fortement la signature biochimique des sphaignes. Il existe un compromis métabolique (trade-off) entre l'investissement dans des parois riches en holocellulose (Subsecunda, et dans une moindre mesure Cuspidata en proportion relative) et l'accumulation de composés récalcitrants et acidifiants (sphagnan, phénols, lignine chez Acutifolia), ce qui explique directement les différences de vitesse de décomposition entre ces espèces dans les tourbières.
+
+\vspace{0.5cm}
+
+
+
+# Exercice 2 : Effectifs d’apprenants dans les diplômes de la voie professionnelle
+
+**Question 1 :** Chargons le jeu de données sur R avec la commande :
+
+```{r}
+dat= read.table("fr-en-carto-pro-effectifs.txt", sep=";", header=TRUE, stringsAsFactors = TRUE)
+head(dat)
+```
+
+\vspace{0.5cm}
+
+**Question 2 :** Supprimons les lignes et les colonnes nécessaires de sorte à ne garder que les données de 2018 pour les variables "Type.de.diplôme", "Académie" et "Nombre.d.élèves".
+
+\vspace{0.5cm}
+
+1ère méthode :
+
+```{r}
+var=c("Type.de.diplôme", "Académie", "Nombre.d.élèves")
+dat2=dat[dat$Rentrée.scolaire==2018, var]
+head(dat2)
+```
+
+ 
+\vspace{0.5cm}
+
+2ème méthode :
+
+```{r}
+dat2=subset(dat,Rentrée.scolaire==2018, select = c("Type.de.diplôme", "Académie",
+                                                   "Nombre.d.élèves"))
+head(dat2)
+```
+
+\vspace{0.5cm}
+
+**Question 3 :** Donnons le nombre d’individus et de variables restants.
+
+```{r}
+cat("Nombre d'individus:", dim(dat2)[1], "\n")
+cat("Nombre de variables:", dim(dat2)[2])
+```
+\vspace{0.5cm}
+
+Pour chaque variable dire si elle est qualitative (en précisant son nombre de modalités) ou quantitative.
+
+- "Type.de.diplôme" : variable qualitative
+
+```{r}
+length(levels(dat2$Type.de.diplôme))
+```
+La variable "Type.de.diplôme" possède 9 modalités
+
+\vspace{0.5cm}
+
+- "Académie" : variable qualitative
+
+```{r}
+length(levels(dat2$Académie))
+```
+La variable "Académie" possède 36 modalités
+
+\vspace{0.5cm}
+
+- "Nombre.d.élèves" : variable quantitative
+
+\vspace{0.5cm}
+
+**Question 4 :** Comptons le nombre total d’élèves qui étaient en Bac professionnel à Poitiers en 2018
+
+\vspace{0.5cm}
+
+1ère méthode :
+
+```{r}
+NT=sum(dat2$Nombre.d.élèves[dat2$Type.de.diplôme=="BAC PROFESSIONNEL" &
+                              dat2$Académie=="POITIERS"])
+NT
+```
+Il y'a un total de 11599 élèves qui étaient en Bacprofessionnel à Poitiers en 2018 
+
+\vspace{0.5cm}
+
+
+
+2ème méthode :
+
+```{r}
+NT=sum(dat2$Nombre.d.élèves[dat2$Type.de.diplôme=="BAC PROFESSIONNEL" &
+                              dat2$Académie=="POITIERS"],na.rm=TRUE)
+NT
+```
+**NB** : Ce code calcule la somme en évitant l'addition des valeurs manquantes la colonnes "Nombre.d.élèves"
+
+\vspace{0.5cm}
+
+Afin de visualiser les différences de types de diplômes suivis selon les académies, on cherche à créer une table de contingence comptant le nombre total d’élèves pour chaque académie et chaque type de diplôme.
+
+\vspace{0.5cm}
+
+**Question 5 :** Utilisons la commande :
+
+```{r}
+tab = as.table(matrix(nrow=9, ncol=36))
+```
+
+\vspace{0.5cm}
+
+**Question 6 :** Avec les fonctions rownames et colnames, nommer les lignes et les colonnes selon les modalités des variables Type.de.diplôme et Académie
+
+\vspace{0.5cm}
+
+Affichons d'abord les modalités de ces variables :
+
+```{r}
+levels(dat2$Type.de.diplôme)
+```
+
+ \vspace{0.5cm}
+ 
+```{r}
+levels(dat2$Académie)
+```
+ 
+
+\vspace{0.5cm}
+
+Avec les fonctions rownames et colnames :
+
+```{r}
+tab = as.table(matrix(nrow=9, ncol=36))
+rownames(tab)= levels(dat2$Type.de.diplôme)
+colnames(tab)= levels(dat2$Académie)
+tab
+```
+
+\vspace{0.5cm}
+
+\vspace{0.5cm}
+
+
+**Question 7 :** 
+
+1- Remplissons le tableau tab de sorte que tab[i, j] correspond au nombre total d’élèves pour le diplôme i et l’académie j. 
+
+```{r}
+for (i in rownames(tab)){
+  for (j in colnames(tab)){
+    tab[i, j]=sum(dat2$Nombre.d.élèves[dat2$Type.de.diplôme==i & dat2$Académie==j],
+                  na.rm = TRUE)
+  }
+}
+tab
+```
+
+\vspace{0.5cm}
+
+2- Vérifions la commande : 
+
+```{r}
+tab["BAC PROFESSIONNEL", "POITIERS"]
+```
+On obtient le même resultat qu'à la question 4
+
+
+\vspace{0.5cm}
+
+\vspace{0.5cm}
+
+**Question 8 :** 
+
+1- Pour quelles académies est-ce qu’il n’y a aucun étudiant dans toutes les formations? (Pour être précis, ce sont les académies qui n’existaient plus en 2021).
+
+```{r}
+ASE=colnames(tab)[colSums(tab)==0]
+ASE
+```
+\vspace{0.5cm}
+
+2- Retirons les colonnes correspondantes de tab
+
+```{r}
+TAB_C=tab[,colSums(tab)>0]
+TAB_C
+```
+
+\vspace{0.5cm}
+
+**Question 9 :**
+
+1- Pour quelles formations est-ce qu’il y a moins de 100 étudiants au total (toutes académies confondues)? 
+
+```{r}
+FE=rownames(TAB_C)[rowSums(TAB_C)<100]
+FE
+```
+Il n'y a aucune formation qui présente moins de 100 étudiants au total
+
+
+\vspace{0.5cm}
+
+2- Retirer les lignes correspondantes de tab.
+
+```{r}
+TAB_L=TAB_C[rowSums(TAB_C)>=100, ]
+TAB_L
+```
+
+
+\vspace{0.5cm}
+
+**Question 10 :** Effectuons l’AFC de la table de contingence ainsi obtenue et interprétons le résultat.
+
+
+```{r}
+library(FactoMineR)
+```
+
+
+1- Effectuons l'AFC de la table de contingence
+
+```{r}
+Res=CA(TAB_L, graph=FALSE)
+```
+
+
+\vspace{0.5cm}
+
+2- Affichons l'AFC
+
+```{r, echo=TRUE, fig.show='hide'}
+plot(Res)
+```
+
+![](CA_Factor_map.png)
+
+\vspace{0.5cm}
+
+\vspace{0.5cm}
+
+```{r}
+Res$eig
+```
+
+\vspace{0.5cm}
+
+```{r}
+summary(Res)
+```
+
+\vspace{0.5cm}
+
+3- Interprétons les résultats :
+
+Les deux axes de l'AFC (Dim1:65,13\%\ et Dim2:19.02\%\) nous donne 84,15\%\ de l'inertie totale. 
+
+Le premier plan factoriel (axe 1) résume donc la grande majorité de l'information contenue dans le tableau de contingence. En conservant 5 dimensions, on atteint 97.36\%\ de la variance totale.
+
+Sur l'axe 1 (65,13\%\), on observe une opposition entre Paris/ filières artistiques et les territoires d'outre-mer :
+
+-- À gauche (coordonnées négatives) : On retrouve l'académie de Paris, fortement associée aux formations spécialisées des métiers d'art (Diplôme des métiers d'art, Diplôme national des métiers d'art et du design) ainsi qu'au Niveau 1 - Divers autres. Cela traduit une forte concentration nationale de ces cursus à Paris.
+
+-- À droite (coordonnées positives) : On observe les académies d'outre-mer (Guyane, Wallis-et-Futuna, Mayotte, La Réunion, Nouvelle-Calédonie, Polynésie française, Saint-Pierre-et-Miquelon) , associées au Certificat d'aptitude professionnelle (CAP), qui y est proportionnellement plus représenté.
+
+La majorité des académies de France métropolitaine sont regroupées près de l'origine (O, O), ce qui indique qu'elles présentent une répartition des effectifs par diplôme proche du profil moyen national.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
