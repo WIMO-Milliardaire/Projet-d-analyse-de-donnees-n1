@@ -1,4 +1,5 @@
 # Projet-d-analyse-de-donnees-n1
+![](images_sphaignes.jpeg)
 
 Les sphaignes (Sphagnum) sont des mousses qui jouent un rôle fondamental dans la formation et 
 le fonctionnement des tourbières boréales. 
