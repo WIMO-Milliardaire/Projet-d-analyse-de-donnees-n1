@@ -25,3 +25,7 @@ Pour l'exploitation, la visualisation et l'interprétation des données, nous av
 
 -------
 Vous trouverez tous les fichiers associés à ce projet dans les différents dossiers ci-dessus.
+
+```R
+install.packages("FactoMineR")
+````
