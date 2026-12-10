@@ -20,4 +20,8 @@ Ils cherchent notamment à établir un lien entre :
 -  Leur position dans la tourbière (butte ou dépression). 
 - Leur appartenance à différents groupes d'espèces.
 ------
-Vous trouverez tous les éléments dans les dossiers figurant dans ce repository.
+## Logiciel utilisé pour ce projet :
+Pour l'exploitation, la visualisation et l'interprétation des données, nous avons utilisé le logiciel R.
+
+-------
+Vous trouverez tous les fichiers associés à ce projet dans les différents dossiers ci-dessus.
